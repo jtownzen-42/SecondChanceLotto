@@ -140,17 +140,23 @@ Open the folder in Android Studio and run the `app` configuration on a device or
 A camera is needed for scanning; manual entry works without one.
 
 The Gradle wrapper is checked in, so Android Studio, CI and the terminal all use the same
-Gradle (9.3.1). From a terminal in the project folder, on Windows: `gradlew.bat assembleDebug`.
+Gradle (9.3.1). From a terminal in the project folder, on Windows: `.\gradlew.bat assembleDebug`
+(the `.\` is required in PowerShell and harmless in Command Prompt).
 The first run downloads Gradle 9.3.1. The APK lands in `app\build\outputs\apk\debug\`.
 
 Copy `.env.example` to `.env` if you are building the Firebase-backed variants.
 
 ## Keeping the game list current
 
-`docs/second-chance-games.md` is the source of truth for which games are in the portal's
-*Select game* list and which letter each game's entry codes start with. When a promotion ends or
-a new one starts, update that table and `activeGames` in
-`app/src/main/java/com/jtownzen/secondchanceil/data/LotteryGame.kt` together.
+The app keeps its own game list current: each time it opens Enter Your Tickets it reads the
+portal's *Select game* list, learns new games and retires ended ones, and saving a ticket confirms
+that game's entry-code letter. The **Update games** icon on the Submit screen does the same on
+demand and lists what was learned.
+
+The games built into the app are `builtInActiveGames` in
+`app/src/main/java/com/jtownzen/secondchanceil/data/LotteryGame.kt`, documented in
+`docs/second-chance-games.md`. Updating them is optional now, but keeps a fresh install
+current before its first sync; change the table and the list together.
 
 Letters marked **confirmed** were read off real tickets; **inferred** ones follow the pattern the
 confirmed ones show and should be corrected the first time a ticket of that game is scanned.
@@ -158,7 +164,7 @@ confirmed ones show and should be corrected the first time a ticket of that game
 ## Tests
 
 ```
-gradle test
+.\gradlew.bat test
 ```
 
 Unit and Robolectric coverage for the parser (`ScannerAccuracyTest`), game matching
